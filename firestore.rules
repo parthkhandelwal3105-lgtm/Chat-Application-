@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Rooms collection
+    match /rooms/{roomId} {
+      // Any authenticated user or backend can read rooms
+      allow read: if true;
+      
+      // Creating or updating a room
+      allow create, update: if request.resource.data.name is string 
+                            && request.resource.data.name.size() > 0
+                            && request.resource.data.name.size() <= 40;
+      
+      // Rooms cannot be deleted by general clients
+      allow delete: if false;
+
+      // Messages subcollection within a room
+      match /messages/{messageId} {
+        // Users can read messages belonging to this room
+        allow read: if true;
+        
+        // Creating a new message requires valid content, sender, and timestamp
+        allow create: if request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() <= 1000
+                      && request.resource.data.sender is string
+                      && request.resource.data.sender.size() > 0
+                      && request.resource.data.sender.size() <= 30
+                      && request.resource.data.roomId == roomId;
+        
+        // Messages are immutable once posted; prevent editing or deleting by clients
+        allow update, delete: if false;
+      }
+    }
+    
+    // Disallow arbitrary top-level writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
