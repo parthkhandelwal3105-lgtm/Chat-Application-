@@ -4,8 +4,8 @@ import { io } from 'socket.io-client';
 
 const SocketContext = createContext(null);
 
-// In development with Vite proxy, use localhost:5000 or relative path
-const SERVER_URL = window.location.hostname === 'localhost' ? 'http://localhost:5000' : '/';
+// In development with Vite proxy, use localhost:5000 or relative path / custom server URL
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5000' : '/');
 
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
